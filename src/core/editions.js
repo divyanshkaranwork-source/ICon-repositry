@@ -1,4 +1,4 @@
-// Folio editions.
+// Quire editions.
 //
 //   ink       muted printing inks — one restrained hue per family
 //   graphite  monochrome; shape does all the work
@@ -72,7 +72,7 @@ const ACCENT = { dark: oklch(0.68, 0.14, 35), light: oklch(0.56, 0.16, 35) };
 /** Flat colors for a file glyph: `main` carries the shape, `soft` the supporting parts. */
 export function fileColors(def, edition, mode = 'dark') {
   const colors = baseFileColors(def, edition, mode);
-  // The plain sheet carries Folio's signature: a vermilion folded corner.
+  // The plain sheet carries Quire's signature: a vermilion folded corner.
   if (def.accent && edition !== 'graphite') {
     colors.soft = edition === 'primary' ? PRIMARY[mode !== 'light' ? 'dark' : 'light'].red : ACCENT[mode !== 'light' ? 'dark' : 'light'];
   }

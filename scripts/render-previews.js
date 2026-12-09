@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { createFolio } from '../src/runtime/folio.js';
+import { createQuire } from '../src/runtime/quire.js';
 import { buildColorThemes } from '../src/themes/color-themes.js';
 
 const require = createRequire(import.meta.url);
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'build/runtime-data.json'), 'utf8'));
-const folio = createFolio(data);
+const quire = createQuire(data);
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) fs.rmSync(path.join(OUT, f));
 
@@ -44,9 +44,9 @@ const css = (c) => `
 
 function editionsHtml(mode) {
   const c = CANVAS[mode];
-  const panes = folio.editions.map((ed) => {
+  const panes = quire.editions.map((ed) => {
     const rows = TREE.map(([kind, name, depth, open]) => {
-      const src = kind === 'file' ? folio.fileUri(name, ed.id, mode) : folio.folderUri(name, { edition: ed.id, mode, open, root: kind === 'root' });
+      const src = kind === 'file' ? quire.fileUri(name, ed.id, mode) : quire.folderUri(name, { edition: ed.id, mode, open, root: kind === 'root' });
       const chev = kind === 'file' ? '' : open ? '▾' : '▸';
       const style = kind === 'root' ? 'font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase' : '';
       return `<li style="padding-left:${10 + depth * 14}px;${style}"><span class="c">${chev}</span><img src="${src}" width="16" height="16">${name}</li>`;
@@ -68,10 +68,10 @@ function editionsHtml(mode) {
 
 function wallHtml() {
   const rows = ['dark', 'light'].flatMap((mode) =>
-    folio.editions.map((ed) => {
+    quire.editions.map((ed) => {
       const c = CANVAS[mode];
       const icons = WALL.map(([k, n, open]) => {
-        const src = k === 'f' ? folio.fileUri(n, ed.id, mode) : folio.folderUri(n, { edition: ed.id, mode, open: !!open });
+        const src = k === 'f' ? quire.fileUri(n, ed.id, mode) : quire.folderUri(n, { edition: ed.id, mode, open: !!open });
         return `<img src="${src}" width="40" height="40">`;
       }).join('');
       return `<div class="row" style="background:${c.paper};color:${c.ink};border-color:${c.rule}"><div class="name">${ed.name}<span class="label" style="color:${c.muted}">${mode === 'dark' ? 'Dark' : 'Light'}</span></div><div class="icons">${icons}</div></div>`;
@@ -85,9 +85,9 @@ function wallHtml() {
   </style></head><body><div class="wrap">${rows}</div></body></html>`;
 }
 
-// A miniature VS Code window in a Folio color theme, with Folio Ink icons.
+// A miniature VS Code window in a Quire color theme, with Quire Ink icons.
 const CODE = [
-  [['keyword', 'import'], ['punctuation', ' { '], ['variable', 'createFolio'], ['punctuation', ' } '], ['keyword', 'from'], ['plain', ' '], ['string', "'./runtime'"], ['punctuation', ';']],
+  [['keyword', 'import'], ['punctuation', ' { '], ['variable', 'createQuire'], ['punctuation', ' } '], ['keyword', 'from'], ['plain', ' '], ['string', "'./runtime'"], ['punctuation', ';']],
   [],
   [['comment', '// Render an icon on demand, then keep it.']],
   [['keyword', 'export function'], ['plain', ' '], ['func', 'iconFor'], ['punctuation', '('], ['param', 'name'], ['punctuation', ': '], ['type', 'string'], ['punctuation', ', '], ['param', 'edition'], ['operator', ' = '], ['string', "'ink'"], ['punctuation', ') {']],
@@ -117,7 +117,7 @@ function vscodeHtml(key) {
     `<div class="ln"><span class="no">${i + 1}</span>${line.map(([t, text]) => `<span style="color:${tok[t]}${t === 'comment' || t === 'param' ? ';font-style:italic' : ''}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('')}</div>`,
   ).join('');
   const tree = VSCODE_TREE.map(([kind, name, depth, open]) => {
-    const src = kind === 'file' ? folio.fileUri(name, 'ink', mode) : folio.folderUri(name, { edition: 'ink', mode, open });
+    const src = kind === 'file' ? quire.fileUri(name, 'ink', mode) : quire.folderUri(name, { edition: 'ink', mode, open });
     const active = name === 'icons.ts' ? `background:${c['list.activeSelectionBackground']};color:${c['list.activeSelectionForeground']}` : '';
     return `<li style="padding-left:${12 + depth * 12}px;${active}"><span class="c">${kind === 'file' ? '' : open ? '▾' : '▸'}</span><img src="${src}" width="16" height="16">${name}</li>`;
   }).join('');
@@ -143,8 +143,8 @@ function vscodeHtml(key) {
   </style></head><body><div class="win">
     <div class="title"><span class="dots"><i></i><i></i><i></i></span>icons.ts — my-app</div>
     <div class="side"><h6>EXPLORER</h6><ul>${tree}</ul></div>
-    <div class="editor"><div class="tabs"><div class="tab"><img src="${folio.fileUri('icons.ts', 'ink', mode)}" width="16" height="16">icons.ts</div></div><div class="code">${lines}</div></div>
-    <div class="status"><span>main</span><span>Folio Ink</span><span style="margin-left:auto">${theme.name}</span></div>
+    <div class="editor"><div class="tabs"><div class="tab"><img src="${quire.fileUri('icons.ts', 'ink', mode)}" width="16" height="16">icons.ts</div></div><div class="code">${lines}</div></div>
+    <div class="status"><span>main</span><span>Quire Ink</span><span style="margin-left:auto">${theme.name}</span></div>
   </div></body></html>`;
 }
 
@@ -184,7 +184,7 @@ await browser.close();
 
 // The popup needs the real extension.
 const EXT = path.join(ROOT, 'extensions/chrome');
-const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'folio-')), {
+const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'quire-')), {
   headless: true,
   channel: 'chromium',
   deviceScaleFactor: 2,

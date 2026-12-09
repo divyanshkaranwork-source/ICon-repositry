@@ -141,7 +141,7 @@ test('VS Code extension is one dependency-free bundle, safe in restricted mode',
   }
   assert.deepEqual(pkg.capabilities, { untrustedWorkspaces: { supported: true }, virtualWorkspaces: true });
   // Activation only on its own commands (implicit), never on startup or files.
-  assert.ok(!pkg.activationEvents || pkg.activationEvents.every((e) => e.startsWith('onCommand:folio.')));
+  assert.ok(!pkg.activationEvents || pkg.activationEvents.every((e) => e.startsWith('onCommand:quire.')));
   assert.match(read('extensions/vscode/.vscodeignore'), /^src\/\*\*$/m);
 });
 

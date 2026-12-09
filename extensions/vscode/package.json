@@ -1,9 +1,9 @@
 {
-  "name": "folio-icons",
-  "displayName": "Folio Icons",
-  "description": "File and folder icons drawn as solid pictograms on a 16px grid, in three editions (Ink, Graphite, Primary) with dark and light sets. Choose an edition with live preview, browse the icon index, and pair them with the Folio Dark and Folio Light color themes.",
+  "name": "quire-icons",
+  "displayName": "Quire Icons",
+  "description": "File and folder icons drawn as solid pictograms on a 16px grid, in three editions (Ink, Graphite, Primary) with dark and light sets. Choose an edition with live preview, browse the icon index, and pair them with the Quire Dark and Quire Light color themes.",
   "version": "1.0.0",
-  "publisher": "folio",
+  "publisher": "quire",
   "license": "MIT",
   "icon": "images/icon.png",
   "galleryBanner": {
@@ -46,31 +46,31 @@
   "contributes": {
     "commands": [
       {
-        "command": "folio.chooseEdition",
+        "command": "quire.chooseEdition",
         "title": "Choose Edition",
-        "category": "Folio"
+        "category": "Quire"
       },
       {
-        "command": "folio.chooseColorTheme",
+        "command": "quire.chooseColorTheme",
         "title": "Choose Color Theme",
-        "category": "Folio"
+        "category": "Quire"
       },
       {
-        "command": "folio.openIndex",
+        "command": "quire.openIndex",
         "title": "Open Icon Index",
-        "category": "Folio"
+        "category": "Quire"
       }
     ],
     "walkthroughs": [
       {
-        "id": "folio.start",
-        "title": "Get started with Folio",
+        "id": "quire.start",
+        "title": "Get started with Quire",
         "description": "Choose an edition, pair it with a color theme, and browse the icons.",
         "steps": [
           {
             "id": "edition",
             "title": "Choose an edition",
-            "description": "Ink is printed in twelve muted inks, Graphite is monochrome, and Primary uses Bauhaus red, blue and yellow. Each edition previews as you move through the list.\n[Choose Edition](command:folio.chooseEdition)",
+            "description": "Ink is printed in twelve muted inks, Graphite is monochrome, and Primary uses Bauhaus red, blue and yellow. Each edition previews as you move through the list.\n[Choose Edition](command:quire.chooseEdition)",
             "media": {
               "image": {
                 "dark": "media/walkthrough/editions-dark.png",
@@ -78,16 +78,16 @@
                 "hc": "media/walkthrough/editions-dark.png",
                 "hcLight": "media/walkthrough/editions-light.png"
               },
-              "altText": "The three Folio editions in a file explorer"
+              "altText": "The three Quire editions in a file explorer"
             },
             "completionEvents": [
-              "onCommand:folio.chooseEdition"
+              "onCommand:quire.chooseEdition"
             ]
           },
           {
             "id": "color",
             "title": "Pair a color theme",
-            "description": "Folio Dark and Folio Light are warm ink and paper with a single vermilion accent, tuned to sit behind the icons.\n[Choose Color Theme](command:folio.chooseColorTheme)",
+            "description": "Quire Dark and Quire Light are warm ink and paper with a single vermilion accent, tuned to sit behind the icons.\n[Choose Color Theme](command:quire.chooseColorTheme)",
             "media": {
               "image": {
                 "dark": "media/walkthrough/color-dark.png",
@@ -95,22 +95,22 @@
                 "hc": "media/walkthrough/color-dark.png",
                 "hcLight": "media/walkthrough/color-light.png"
               },
-              "altText": "VS Code in the Folio Dark color theme"
+              "altText": "VS Code in the Quire Dark color theme"
             },
             "completionEvents": [
-              "onCommand:folio.chooseColorTheme"
+              "onCommand:quire.chooseColorTheme"
             ]
           },
           {
             "id": "index",
             "title": "Browse the icon index",
-            "description": "Every icon with the names it matches, its construction on the 16-pixel grid and the ink it is printed in. Choosing an edition there applies it.\n[Open Icon Index](command:folio.openIndex)",
+            "description": "Every icon with the names it matches, its construction on the 16-pixel grid and the ink it is printed in. Choosing an edition there applies it.\n[Open Icon Index](command:quire.openIndex)",
             "media": {
               "image": "media/walkthrough/index.png",
               "altText": "Construction grid and ink palette from the icon index"
             },
             "completionEvents": [
-              "onCommand:folio.openIndex"
+              "onCommand:quire.openIndex"
             ]
           }
         ]
@@ -118,31 +118,31 @@
     ],
     "iconThemes": [
       {
-        "id": "folio-ink",
-        "label": "Folio Ink",
-        "path": "./themes/folio-ink.json"
+        "id": "quire-ink",
+        "label": "Quire Ink",
+        "path": "./themes/quire-ink.json"
       },
       {
-        "id": "folio-graphite",
-        "label": "Folio Graphite",
-        "path": "./themes/folio-graphite.json"
+        "id": "quire-graphite",
+        "label": "Quire Graphite",
+        "path": "./themes/quire-graphite.json"
       },
       {
-        "id": "folio-primary",
-        "label": "Folio Primary",
-        "path": "./themes/folio-primary.json"
+        "id": "quire-primary",
+        "label": "Quire Primary",
+        "path": "./themes/quire-primary.json"
       }
     ],
     "themes": [
       {
-        "label": "Folio Dark",
+        "label": "Quire Dark",
         "uiTheme": "vs-dark",
-        "path": "./themes/folio-dark-color-theme.json"
+        "path": "./themes/quire-dark-color-theme.json"
       },
       {
-        "label": "Folio Light",
+        "label": "Quire Light",
         "uiTheme": "vs",
-        "path": "./themes/folio-light-color-theme.json"
+        "path": "./themes/quire-light-color-theme.json"
       }
     ]
   }

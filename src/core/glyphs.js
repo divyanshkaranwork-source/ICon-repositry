@@ -1,4 +1,4 @@
-// Folio glyph library.
+// Quire glyph library.
 //
 // Solid pictograms drawn directly on a 16×16 grid — the size they are seen at.
 // Mass carries the shape; detail is cut out as negative space. Layers:
@@ -8,7 +8,7 @@
 // Options: tf = transform, e = even-odd fill rule.
 // Glyphs depict an idea (a database, a build, a test), never a vendor logo.
 
-import { C, E, R, P, ngon, ngonPoints, star, sparkle, gear, polar } from './shapes.js';
+import { C, E, R, P, ngon, ngonPoints, star, sparkle, gear, polar, spokes } from './shapes.js';
 
 const f = (d, o = {}) => ['f', d, o];
 const f2 = (d, o = {}) => ['f', d, { ...o, t2: 1 }];
@@ -208,7 +208,19 @@ export const glyphs = {
     return ks(P([[x1, y1], [x2, y2]]), 0.9);
   }), k(ngon(8, 8, 2.6, 6, 0))],
   root: [f2(R(5, 1, 10, 10, 1)), k(R(1, 3, 11, 13, 1.5)), f(R(2, 4, 9, 11, 1))],
-  folio: [f('M3 1h7l4 4v10H3z'), f2('M10 1v4h4z')],
+  quire: [f('M7 1h5l3 3v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z'), k('M2 3h7.4l3.6 3.6V16H1V4a1 1 0 0 1 1-1z'), f('M3 4h6l3 3v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z'), f2('M9 4v2.4a.6.6 0 0 0 .6.6H12z')],
+
+  // ─── Added in Quire 1.0 ─────────────────────────────────────────
+  access: [f(C(8, 8, 7)), k(C(8, 4.4, 1.3)), k(R(4, 6.2, 8, 1.3, 0.6)), k(R(7.25, 6.2, 1.5, 4.2, 0.3)), ks('M7.6 10.1 6.2 13M8.4 10.1 9.8 13', 1.4)],
+  compass: [f(C(8, 8, 7)), k(P([[11.6, 4.4], [9.1, 9.1], [4.4, 11.6], [6.9, 6.9]], true)), f2(P([[9.1, 9.1], [4.4, 11.6], [6.9, 6.9]], true))],
+  form: [f(R(2, 1, 12, 14, 1.5)), k(R(4, 3.5, 8, 2.5, 0.5)), k(R(4, 8, 8, 2.5, 0.5)), k(R(4, 12, 4, 1.5, 0.5))],
+  megaphone: [f('M2 6h3l7-3.5v11L5 10H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z'), f2('M4.4 10.6h2.2l.9 3.9H5.3z'), s2('M13.8 6.2c1 1 1 2.6 0 3.6', 1.4)],
+  mic: [f(R(5.5, 1, 5, 9, 2.5)), s2('M3 7.5a5 5 0 0 0 10 0', 1.5), s2('M8 12.5V15M5.5 15h5', 1.5)],
+  rss: [f(C(3.5, 12.5, 2)), s('M2 7a7 7 0 0 1 7 7', 1.9), s2('M2 2a12 12 0 0 1 12 12', 1.9)],
+  alert: [f('M7.1 1.8a1 1 0 0 1 1.8 0l6.4 11.6a1 1 0 0 1-.9 1.5H1.6a1 1 0 0 1-.9-1.5z'), k(R(7.2, 5.5, 1.6, 4.6, 0.4)), k(C(8, 12.2, 1))],
+  slides: [f(R(1, 1.5, 14, 9.5, 1.2)), k(R(3, 4, 6, 1.2, 0.3)), k(R(3, 6.6, 4, 1.2, 0.3)), f2(R(7.25, 11, 1.5, 2.4)), f2(R(4, 13.5, 8, 1.5, 0.4))],
+  sun: [f(C(8, 8, 3.4)), s2(spokes(8, 8, 5.3, 7, 8), 1.5)],
+  playlist: [f(R(1, 2, 9, 2, 0.4)), f(R(1, 6, 9, 2, 0.4)), f2(R(1, 10, 5, 2, 0.4)), f(R(12.6, 3, 1.6, 9.6, 0.3)), f(C(11.6, 12.6, 2.1)), f(P([[14.2, 3], [15.4, 3.8], [15.4, 5.6], [14.2, 4.8]], true))],
 };
 
 export const glyphNames = Object.keys(glyphs);

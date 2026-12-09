@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXT = path.join(ROOT, 'extensions/chrome');
 const { version } = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-const out = path.join(ROOT, 'release', `folio-chrome-${version}.zip`);
+const out = path.join(ROOT, 'release', `quire-chrome-${version}.zip`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.rmSync(out, { force: true });
 execFileSync('zip', ['-r', '-X', '-q', out, 'manifest.json', 'popup.html', 'popup.css', 'LICENSE', 'icons', 'fonts', 'dist'], { cwd: EXT, stdio: 'inherit' });

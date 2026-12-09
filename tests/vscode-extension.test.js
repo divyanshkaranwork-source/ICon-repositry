@@ -18,7 +18,7 @@ const BUNDLE = path.join(EXT, 'dist/extension.js');
 const pkg = JSON.parse(fs.readFileSync(path.join(EXT, 'package.json'), 'utf8'));
 const tick = () => new Promise((r) => setImmediate(r));
 
-// ─── Stand-in for the parts of the VS Code API Folio uses ──────────
+// ─── Stand-in for the parts of the VS Code API Quire uses ──────────
 function createHost(initial = {}) {
   const settings = { 'workbench.iconTheme': 'vs-seti', 'workbench.colorTheme': 'Default Dark Modern', ...initial };
   const writes = [];
@@ -162,7 +162,7 @@ test('registers exactly the commands the manifest contributes', () => {
 test('Choose Edition previews as you move and restores when dismissed', async () => {
   const host = createHost();
   const { run } = activate(host);
-  const done = run('folio.chooseEdition');
+  const done = run('quire.chooseEdition');
   const [pick] = host.picks;
   assert.ok(pick.shown);
   assert.deepEqual(pick.items.map((i) => i.label), ['Ink', 'Graphite', 'Primary']);
@@ -173,10 +173,10 @@ test('Choose Edition previews as you move and restores when dismissed', async ()
 
   pick.moveTo(pick.items[1]);
   await tick();
-  assert.equal(host.settings['workbench.iconTheme'], 'folio-graphite');
+  assert.equal(host.settings['workbench.iconTheme'], 'quire-graphite');
   pick.moveTo(pick.items[2]);
   await tick();
-  assert.equal(host.settings['workbench.iconTheme'], 'folio-primary');
+  assert.equal(host.settings['workbench.iconTheme'], 'quire-primary');
 
   pick.hide();
   assert.equal(await done, undefined);
@@ -186,35 +186,35 @@ test('Choose Edition previews as you move and restores when dismissed', async ()
 });
 
 test('Choose Edition keeps the accepted edition', async () => {
-  const host = createHost({ 'workbench.iconTheme': 'folio-graphite' });
+  const host = createHost({ 'workbench.iconTheme': 'quire-graphite' });
   const { run } = activate(host);
-  const done = run('folio.chooseEdition');
+  const done = run('quire.chooseEdition');
   const [pick] = host.picks;
   assert.equal(pick.activeItems[0].label, 'Graphite');
   pick.moveTo(pick.items[2]);
   pick.choose(pick.items[2]);
-  assert.equal(await done, 'folio-primary');
-  assert.equal(host.settings['workbench.iconTheme'], 'folio-primary');
+  assert.equal(await done, 'quire-primary');
+  assert.equal(host.settings['workbench.iconTheme'], 'quire-primary');
 });
 
 test('Choose Color Theme previews, keeps or restores', async () => {
   const host = createHost();
   const { run } = activate(host);
-  let done = run('folio.chooseColorTheme');
+  let done = run('quire.chooseColorTheme');
   let [pick] = host.picks;
-  assert.deepEqual(pick.items.map((i) => i.label), ['Folio Dark', 'Folio Light']);
+  assert.deepEqual(pick.items.map((i) => i.label), ['Quire Dark', 'Quire Light']);
   pick.moveTo(pick.items[1]);
   await tick();
-  assert.equal(host.settings['workbench.colorTheme'], 'Folio Light');
+  assert.equal(host.settings['workbench.colorTheme'], 'Quire Light');
   pick.hide();
   await done;
   assert.equal(host.settings['workbench.colorTheme'], 'Default Dark Modern');
 
-  done = run('folio.chooseColorTheme');
+  done = run('quire.chooseColorTheme');
   pick = host.picks[1];
   pick.choose(pick.items[0]);
-  assert.equal(await done, 'Folio Dark');
-  assert.equal(host.settings['workbench.colorTheme'], 'Folio Dark');
+  assert.equal(await done, 'Quire Dark');
+  assert.equal(host.settings['workbench.colorTheme'], 'Quire Dark');
   // Only the two theme settings are ever written.
   assert.ok(host.writes.every((w) => ['workbench.colorTheme', 'workbench.iconTheme'].includes(w.id)));
 });
@@ -222,10 +222,10 @@ test('Choose Color Theme previews, keeps or restores', async () => {
 // ─── Icon index ───────────────────────────────────────────────────
 
 test('icon index opens one locked-down panel', async () => {
-  const host = createHost({ 'workbench.iconTheme': 'folio-primary' });
+  const host = createHost({ 'workbench.iconTheme': 'quire-primary' });
   const { run } = activate(host);
-  await run('folio.openIndex');
-  await run('folio.openIndex');
+  await run('quire.openIndex');
+  await run('quire.openIndex');
   assert.equal(host.panels.length, 1);
   const [panel] = host.panels;
   assert.equal(panel.revealed, 1);
@@ -257,10 +257,10 @@ test('icon index opens one locked-down panel', async () => {
 test('a reopened panel gets a fresh nonce', async () => {
   const host = createHost();
   const { run } = activate(host);
-  await run('folio.openIndex');
+  await run('quire.openIndex');
   const first = cspOf(host.panels[0].webview.html)['script-src'];
   host.panels[0].dispose();
-  await run('folio.openIndex');
+  await run('quire.openIndex');
   const second = cspOf(host.panels[1].webview.html)['script-src'];
   assert.equal(host.panels.length, 2);
   assert.notEqual(first, second);
@@ -269,7 +269,7 @@ test('a reopened panel gets a fresh nonce', async () => {
 test('the panel accepts only a known edition by message', async () => {
   const host = createHost();
   const { run } = activate(host);
-  await run('folio.openIndex');
+  await run('quire.openIndex');
   const { webview } = host.panels[0];
   for (const msg of [
     null,
@@ -280,7 +280,7 @@ test('the panel accepts only a known edition by message', async () => {
     { type: 'edition', edition: '<img src=x onerror=alert(1)>' },
     { type: 'edition', edition: ['ink'] },
     { type: 'command', command: 'workbench.action.terminal.new' },
-    { type: 'colorTheme', theme: 'Folio Dark' },
+    { type: 'colorTheme', theme: 'Quire Dark' },
   ]) {
     webview.receive(msg);
   }
@@ -288,17 +288,17 @@ test('the panel accepts only a known edition by message', async () => {
   assert.equal(host.writes.length, 0);
   webview.receive({ type: 'edition', edition: 'graphite' });
   await tick();
-  assert.deepEqual(host.writes, [{ id: 'workbench.iconTheme', value: 'folio-graphite', target: 1 }]);
+  assert.deepEqual(host.writes, [{ id: 'workbench.iconTheme', value: 'quire-graphite', target: 1 }]);
 });
 
 test('an open panel follows icon theme changes made elsewhere', async () => {
   const host = createHost();
   const { run } = activate(host);
-  await run('folio.openIndex');
+  await run('quire.openIndex');
   const { webview } = host.panels[0];
-  await host.vscode.workspace.getConfiguration('workbench').update('iconTheme', 'folio-primary', 1);
+  await host.vscode.workspace.getConfiguration('workbench').update('iconTheme', 'quire-primary', 1);
   await host.vscode.workspace.getConfiguration('workbench').update('iconTheme', 'material-icon-theme', 1);
-  await host.vscode.workspace.getConfiguration('workbench').update('colorTheme', 'Folio Light', 1);
+  await host.vscode.workspace.getConfiguration('workbench').update('colorTheme', 'Quire Light', 1);
   assert.deepEqual(webview.posted, [{ type: 'edition', edition: 'primary' }]);
 });
 
@@ -318,7 +318,7 @@ test('the index page runs in the webview and talks only by message', async () =>
   const { ext } = activate(host);
   const media = new host.vscode.Uri(path.join(EXT, 'media'));
   const html = await ext.indexHtml({ cspSource: 'file:', asWebviewUri: (u) => u }, media, 'ink');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'folio-webview-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quire-webview-'));
   const file = path.join(dir, 'index.html');
   fs.writeFileSync(file, html);
 

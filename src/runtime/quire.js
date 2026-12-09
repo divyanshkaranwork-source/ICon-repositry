@@ -7,7 +7,7 @@ import { resolveFile, resolveFolder } from '../core/resolve.js';
 
 export { EDITIONS };
 
-export function createFolio(data) {
+export function createQuire(data) {
   const renderer = createRenderer(data.glyphs);
   const files = new Map(data.files.map((d) => [d.id, d]));
   const folders = new Map(data.folders.map((d) => [d.id, d]));

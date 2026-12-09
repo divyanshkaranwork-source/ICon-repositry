@@ -1,4 +1,4 @@
-// Folio build: renders every icon for every edition, writes the VS Code icon
+// Quire build: renders every icon for every edition, writes the VS Code icon
 // themes + color themes, and bundles the browser runtime for the Chrome
 // extension and the preview gallery.
 //
@@ -48,7 +48,7 @@ const WEB_BUNDLE = {
   legalComments: 'none',
   charset: 'utf8',
   logLevel: 'warning',
-  alias: { '@folio/data': path.join(GEN, 'runtime-data.json') },
+  alias: { '@quire/data': path.join(GEN, 'runtime-data.json') },
 };
 const copyFonts = (dir) => {
   rm(dir);
@@ -125,13 +125,13 @@ if (doVscode) {
     const light = themeSection('l', `../icons/${ed.id}-light`);
     Object.assign(theme.iconDefinitions, light.defs);
     theme.light = light.section;
-    write(path.join(VSCODE, 'themes', `folio-${ed.id}.json`), JSON.stringify(theme));
-    contributes.iconThemes.push({ id: `folio-${ed.id}`, label: `Folio ${ed.name}`, path: `./themes/folio-${ed.id}.json` });
+    write(path.join(VSCODE, 'themes', `quire-${ed.id}.json`), JSON.stringify(theme));
+    contributes.iconThemes.push({ id: `quire-${ed.id}`, label: `Quire ${ed.name}`, path: `./themes/quire-${ed.id}.json` });
   }
 
   for (const ct of buildColorThemes()) {
-    write(path.join(VSCODE, 'themes', `folio-${ct.key}-color-theme.json`), JSON.stringify(ct.json, null, 2));
-    contributes.themes.push({ label: ct.label, uiTheme: ct.uiTheme, path: `./themes/folio-${ct.key}-color-theme.json` });
+    write(path.join(VSCODE, 'themes', `quire-${ct.key}-color-theme.json`), JSON.stringify(ct.json, null, 2));
+    contributes.themes.push({ label: ct.label, uiTheme: ct.uiTheme, path: `./themes/quire-${ct.key}-color-theme.json` });
   }
 
   // Keep package.json contributions in sync with the editions.

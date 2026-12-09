@@ -7,7 +7,7 @@ Do not open a public issue. You should get a first response within a week.
 
 ## Security model
 
-Folio draws icons. It is built so that it has as little reach as possible.
+Quire draws icons. It is built so that it has as little reach as possible.
 
 ### Chrome extension
 
@@ -58,4 +58,4 @@ other than an internal mask.
 
 ### Privacy
 
-Folio collects nothing: no analytics, no telemetry, no accounts.
+Quire collects nothing: no analytics, no telemetry, no accounts.

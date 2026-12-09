@@ -1,4 +1,4 @@
-// Folio SVG renderer. Flat two-tone pictograms on a 16×16 canvas, with true
+// Quire SVG renderer. Flat two-tone pictograms on a 16×16 canvas, with true
 // negative space: a knockout layer masks out everything drawn before it.
 // Pure string building, so the same code runs in the Node build (VS Code) and
 // in the browser (Chrome extension, gallery).

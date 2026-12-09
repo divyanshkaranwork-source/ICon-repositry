@@ -12,7 +12,7 @@ export const DEFAULTS = Object.freeze({
 });
 
 const MODES = ['auto', 'dark', 'light'];
-const STORAGE_KEY = 'folio-settings';
+const STORAGE_KEY = 'quire-settings';
 const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
 
 /** Keep only known keys with values of the right type and range. */

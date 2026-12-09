@@ -3,7 +3,7 @@
 const palettes = {
   dark: {
     type: 'dark',
-    name: 'Folio Dark',
+    name: 'Quire Dark',
     bg: '#161513',
     bgDeep: '#121110',
     bgRaised: '#1d1c19',
@@ -47,7 +47,7 @@ const palettes = {
   },
   light: {
     type: 'light',
-    name: 'Folio Light',
+    name: 'Quire Light',
     bg: '#f6f3ec',
     bgDeep: '#efebe2',
     bgRaised: '#fbf9f4',

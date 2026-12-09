@@ -1,4 +1,4 @@
-// Renders the Folio mark to PNG for the Chrome toolbar and the VS Code
+// Renders the Quire mark to PNG for the Chrome toolbar and the VS Code
 // marketplace. Needs Playwright's Chromium (run once; PNGs are committed).
 import fs from 'node:fs';
 import path from 'node:path';

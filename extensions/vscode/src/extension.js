@@ -1,4 +1,4 @@
-// Folio for VS Code: choose an edition or a color theme with live preview, and
+// Quire for VS Code: choose an edition or a color theme with live preview, and
 // browse the icon index in a native panel.
 //
 // The extension only changes two user settings (workbench.iconTheme and
@@ -10,17 +10,17 @@ import { EDITIONS } from '../../../src/core/editions.js';
 
 const EDITION_IDS = EDITIONS.map((e) => e.id);
 const COLOR_THEMES = [
-  { label: 'Folio Dark', description: 'Warm ink with one vermilion accent' },
-  { label: 'Folio Light', description: 'Warm paper with one vermilion accent' },
+  { label: 'Quire Dark', description: 'Warm ink with one vermilion accent' },
+  { label: 'Quire Light', description: 'Warm paper with one vermilion accent' },
 ];
 
-const iconThemeOf = (edition) => `folio-${edition}`;
+const iconThemeOf = (edition) => `quire-${edition}`;
 const workbench = () => vscode.workspace.getConfiguration('workbench');
 
-/** The Folio edition currently set as the icon theme, if any. */
+/** The Quire edition currently set as the icon theme, if any. */
 function currentEdition() {
   const theme = workbench().get('iconTheme');
-  const id = typeof theme === 'string' && theme.startsWith('folio-') ? theme.slice(6) : null;
+  const id = typeof theme === 'string' && theme.startsWith('quire-') ? theme.slice(6) : null;
   return EDITION_IDS.includes(id) ? id : null;
 }
 
@@ -71,7 +71,7 @@ function pickWithPreview({ title, placeholder, items, setting, valueOf, current 
 function chooseEdition(context) {
   const icon = (edition, mode) => vscode.Uri.joinPath(context.extensionUri, 'icons', mode === 'light' ? `${edition}-light` : edition, 'folders', 'src.svg');
   return pickWithPreview({
-    title: 'Folio: Choose Edition',
+    title: 'Quire: Choose Edition',
     placeholder: 'Each edition previews as you move through the list',
     setting: 'iconTheme',
     current: iconThemeOf(currentEdition() ?? 'ink'),
@@ -87,7 +87,7 @@ function chooseEdition(context) {
 
 function chooseColorTheme() {
   return pickWithPreview({
-    title: 'Folio: Choose Color Theme',
+    title: 'Quire: Choose Color Theme',
     placeholder: 'Each theme previews as you move through the list',
     setting: 'colorTheme',
     current: workbench().get('colorTheme'),
@@ -122,7 +122,7 @@ export async function indexHtml(webview, media, edition) {
   let html = template;
   for (const [from, to] of swaps) {
     const next = html.replace(from, to);
-    if (next === html) throw new Error(`Folio: index template is missing ${from}`);
+    if (next === html) throw new Error(`Quire: index template is missing ${from}`);
     html = next;
   }
   return html;
@@ -136,7 +136,7 @@ async function openIndex(context) {
     return;
   }
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
-  panel = vscode.window.createWebviewPanel('folio.index', 'Folio Icon Index', vscode.ViewColumn.Active, {
+  panel = vscode.window.createWebviewPanel('quire.index', 'Quire Icon Index', vscode.ViewColumn.Active, {
     enableScripts: true,
     enableCommandUris: false,
     enableForms: false,
@@ -157,9 +157,9 @@ async function openIndex(context) {
 
 export function activate(context) {
   context.subscriptions.push(
-    vscode.commands.registerCommand('folio.chooseEdition', () => chooseEdition(context)),
-    vscode.commands.registerCommand('folio.chooseColorTheme', () => chooseColorTheme()),
-    vscode.commands.registerCommand('folio.openIndex', () => openIndex(context)),
+    vscode.commands.registerCommand('quire.chooseEdition', () => chooseEdition(context)),
+    vscode.commands.registerCommand('quire.chooseColorTheme', () => chooseColorTheme()),
+    vscode.commands.registerCommand('quire.openIndex', () => openIndex(context)),
     // Keep an open index in step with the icon theme, however it was changed.
     vscode.workspace.onDidChangeConfiguration((e) => {
       const edition = currentEdition();

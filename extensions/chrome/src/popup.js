@@ -1,8 +1,8 @@
-import data from '@folio/data';
-import { createFolio } from '../../../src/runtime/folio.js';
+import data from '@quire/data';
+import { createQuire } from '../../../src/runtime/quire.js';
 import { loadSettings, saveSettings } from './settings.js';
 
-const folio = createFolio(data);
+const quire = createQuire(data);
 const PREVIEW = [
   ['folder', 'src'],
   ['folder', 'components'],
@@ -19,7 +19,7 @@ function renderEditions() {
   const host = $('editions');
   host.textContent = '';
   const mode = popupMode();
-  for (const ed of folio.editions) {
+  for (const ed of quire.editions) {
     const btn = document.createElement('button');
     btn.className = 'edition';
     btn.setAttribute('role', 'radio');
@@ -41,7 +41,7 @@ function renderEditions() {
     for (const [kind, n] of PREVIEW) {
       const img = document.createElement('img');
       img.alt = '';
-      img.src = kind === 'folder' ? folio.folderUri(n, { edition: ed.id, mode, open: n === 'src' }) : folio.fileUri(n, ed.id, mode);
+      img.src = kind === 'folder' ? quire.folderUri(n, { edition: ed.id, mode, open: n === 'src' }) : quire.fileUri(n, ed.id, mode);
       icons.append(img);
     }
     btn.append(mark, text, icons);

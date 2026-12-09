@@ -1,14 +1,14 @@
-// Folio for GitHub — replaces file and folder octicons with Folio icons.
+// Quire for GitHub — replaces file and folder octicons with Quire icons.
 //
 // Strategy: never add or remove DOM nodes that GitHub's React tree owns.
-// Instead we paint the Folio icon as the background of the existing octicon
+// Instead we paint the Quire icon as the background of the existing octicon
 // <svg> and hide its paths. React can re-render freely; we simply repaint.
 
-import data from '@folio/data';
-import { createFolio } from '../../../src/runtime/folio.js';
+import data from '@quire/data';
+import { createQuire } from '../../../src/runtime/quire.js';
 import { DEFAULTS, loadSettings, onSettingsChanged } from './settings.js';
 
-const folio = createFolio(data);
+const quire = createQuire(data);
 let settings = { ...DEFAULTS };
 // File systems cap names at 255 bytes; longer strings are not file names.
 const MAX_NAME = 255;
@@ -62,15 +62,15 @@ const NAME_SELECTOR = [
 ].join(',');
 
 // ─── Styles ─────────────────────────────────────────────────────────
-const STYLE_ID = 'folio-style';
+const STYLE_ID = 'quire-style';
 function injectStyle() {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `
-    svg[data-folio] { background-position: center !important; background-repeat: no-repeat !important;
+    svg[data-quire] { background-position: center !important; background-repeat: no-repeat !important;
       background-size: contain !important; fill: transparent !important; color: transparent !important; }
-    svg[data-folio] > * { visibility: hidden !important; }
+    svg[data-quire] > * { visibility: hidden !important; }
   `;
   (document.head || document.documentElement).appendChild(style);
 }
@@ -136,18 +136,18 @@ function paint(svg) {
   const mode = pageMode();
   const key = `${settings.edition}|${mode}|${isDir ? 'd' : 'f'}|${open ? 1 : 0}|${name}`;
   // Re-check the background too: React may rewrite the style attribute wholesale.
-  if (svg.dataset.folio === key && svg.style.backgroundImage) return;
+  if (svg.dataset.quire === key && svg.style.backgroundImage) return;
   const uri = isDir
-    ? folio.folderUri(name, { edition: settings.edition, mode, open })
-    : folio.fileUri(name, settings.edition, mode);
+    ? quire.folderUri(name, { edition: settings.edition, mode, open })
+    : quire.fileUri(name, settings.edition, mode);
   svg.style.setProperty('background-image', `url("${uri}")`, 'important');
-  svg.dataset.folio = key;
+  svg.dataset.quire = key;
 }
 
 function unpaint(svg) {
-  if (!svg.dataset.folio) return;
+  if (!svg.dataset.quire) return;
   svg.style.removeProperty('background-image');
-  delete svg.dataset.folio;
+  delete svg.dataset.quire;
 }
 
 function scan() {
@@ -163,7 +163,7 @@ function scan() {
       paint(svg);
     } catch (err) {
       // One odd node must never break the page.
-      console.debug('[folio]', err);
+      console.debug('[quire]', err);
     }
   });
 }
@@ -184,7 +184,7 @@ function relevant(m) {
     case 'data-color-mode':
       return true;
     case 'style':
-      return t.nodeName.toLowerCase() === 'svg' && 'folio' in t.dataset && !t.style.backgroundImage;
+      return t.nodeName.toLowerCase() === 'svg' && 'quire' in t.dataset && !t.style.backgroundImage;
     default:
       return t.nodeName.toLowerCase() === 'svg';
   }
@@ -209,6 +209,6 @@ loadSettings().then((s) => {
 });
 onSettingsChanged((s) => {
   settings = s;
-  document.querySelectorAll('svg[data-folio]').forEach((svg) => delete svg.dataset.folio);
+  document.querySelectorAll('svg[data-quire]').forEach((svg) => delete svg.dataset.quire);
   schedule();
 });

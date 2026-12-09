@@ -11,12 +11,12 @@ import { buildManifest, resolveFile, resolveFolder } from '../src/core/manifest.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VSCODE = path.join(ROOT, 'extensions/vscode');
-const theme = (id) => JSON.parse(fs.readFileSync(path.join(VSCODE, 'themes', `folio-${id}.json`), 'utf8'));
+const theme = (id) => JSON.parse(fs.readFileSync(path.join(VSCODE, 'themes', `quire-${id}.json`), 'utf8'));
 
 test('package.json contributes every edition and both color themes', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(VSCODE, 'package.json'), 'utf8'));
-  assert.deepEqual(pkg.contributes.iconThemes.map((t) => t.id), EDITION_IDS.map((e) => `folio-${e}`));
-  assert.deepEqual(pkg.contributes.themes.map((t) => t.label), ['Folio Dark', 'Folio Light']);
+  assert.deepEqual(pkg.contributes.iconThemes.map((t) => t.id), EDITION_IDS.map((e) => `quire-${e}`));
+  assert.deepEqual(pkg.contributes.themes.map((t) => t.label), ['Quire Dark', 'Quire Light']);
   for (const t of [...pkg.contributes.iconThemes, ...pkg.contributes.themes]) {
     assert.ok(fs.existsSync(path.join(VSCODE, t.path)), t.path);
   }

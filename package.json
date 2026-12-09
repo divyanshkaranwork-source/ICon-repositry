@@ -1,5 +1,5 @@
 {
-  "name": "folio-icons-monorepo",
+  "name": "quire-icons-monorepo",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -12,7 +12,7 @@
     "opentype.js": "2.0.0",
     "playwright": "1.63.0"
   },
-  "description": "Folio: file and folder icons for VS Code and GitHub.",
+  "description": "Quire: file and folder icons for VS Code and GitHub.",
   "scripts": {
     "build": "node scripts/build.js",
     "build:vscode": "node scripts/build.js --vscode",

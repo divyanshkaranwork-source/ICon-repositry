@@ -1,13 +1,13 @@
-// Folio icon index — the specimen page used for GitHub Pages and as the
+// Quire icon index — the specimen page used for GitHub Pages and as the
 // Chrome extension's options page.
 
-import data from '@folio/data';
-import { createFolio } from '../runtime/folio.js';
+import data from '@quire/data';
+import { createQuire } from '../runtime/quire.js';
 import { brandSvg } from '../core/brand.js';
 import { swatchOf, palette, EDITION_IDS } from '../core/editions.js';
 import { loadSettings, saveSettings } from '../../extensions/chrome/src/settings.js';
 
-const folio = createFolio(data);
+const quire = createQuire(data);
 const $ = (id) => document.getElementById(id);
 const state = { edition: 'ink', canvas: 'light', tab: 'files', q: '', followHost: true };
 
@@ -93,8 +93,8 @@ const SPOTLIGHT = [
 ];
 
 const mode = () => state.canvas;
-const fileImg = (name) => folio.fileUri(name, state.edition, mode());
-const folderImg = (name, open, root) => folio.folderUri(name, { edition: state.edition, mode: mode(), open, root });
+const fileImg = (name) => quire.fileUri(name, state.edition, mode());
+const folderImg = (name, open, root) => quire.folderUri(name, { edition: state.edition, mode: mode(), open, root });
 
 function img(src, size, alt = '') {
   const el = document.createElement('img');
@@ -135,7 +135,7 @@ function renderSpotlight() {
     fig.append(img(src, 48, name), cap);
     host.append(fig);
   }
-  const ed = folio.editions.find((e) => e.id === state.edition);
+  const ed = quire.editions.find((e) => e.id === state.edition);
   $('edition-name').textContent = ed.name;
   $('edition-tag').textContent = ed.tagline;
 }
@@ -156,8 +156,8 @@ function renderGrid() {
     const cell = document.createElement('article');
     cell.className = 'cell';
     const src = isFiles
-      ? folio.uriFor(folio.fileSvgById(def.id, state.edition, mode()))
-      : folio.uriFor(folio.folderSvgById(def.id, { edition: state.edition, mode: mode() }));
+      ? quire.uriFor(quire.fileSvgById(def.id, state.edition, mode()))
+      : quire.uriFor(quire.folderSvgById(def.id, { edition: state.edition, mode: mode() }));
     const no = document.createElement('span');
     no.className = 'no';
     no.textContent = String(i + 1).padStart(3, '0');
@@ -183,7 +183,7 @@ function renderGrid() {
 function renderEditions() {
   const host = $('editions');
   host.textContent = '';
-  for (const ed of folio.editions) {
+  for (const ed of quire.editions) {
     const b = document.createElement('button');
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(ed.id === state.edition));
@@ -227,12 +227,12 @@ function renderConstruction() {
   host.textContent = '';
   for (const [kind, name] of CONSTRUCTION) {
     const svg = kind === 'file'
-      ? folio.fileSvgById(folio.fileIconId(name), state.edition, mode())
-      : folio.folderSvgById(folio.folderIconId(name), { edition: state.edition, mode: mode() });
+      ? quire.fileSvgById(quire.fileIconId(name), state.edition, mode())
+      : quire.folderSvgById(quire.folderIconId(name), { edition: state.edition, mode: mode() });
     const fig = document.createElement('figure');
     const cap = document.createElement('figcaption');
     cap.textContent = name;
-    fig.append(img(folio.uriFor(constructionSvg(svg)), 232, `${name} on the 16-pixel grid`), cap);
+    fig.append(img(quire.uriFor(constructionSvg(svg)), 232, `${name} on the 16-pixel grid`), cap);
     host.append(fig);
   }
 }
@@ -241,7 +241,7 @@ function renderConstruction() {
 function renderInks() {
   const host = $('inks');
   host.textContent = '';
-  const ed = folio.editions.find((e) => e.id === state.edition);
+  const ed = quire.editions.find((e) => e.id === state.edition);
   $('inks-edition').textContent = ed.name;
   const seen = new Map();
   if (state.edition === 'ink') {
@@ -278,7 +278,7 @@ function renderAll() {
 }
 
 (async () => {
-  $('mark').replaceChildren(img(folio.uriFor(brandSvg()), 22, ''));
+  $('mark').replaceChildren(img(quire.uriFor(brandSvg()), 22, ''));
   const fmt = (n) => n.toLocaleString('en-US');
   $('stat-files').textContent = fmt(data.files.length);
   $('stat-folders').textContent = fmt(data.folders.length);
