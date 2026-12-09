@@ -16,6 +16,12 @@
   "categories": [
     "Themes"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
   "keywords": [
     "icons",
     "icon theme",

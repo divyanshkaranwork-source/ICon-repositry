@@ -4,6 +4,7 @@
 import data from '@folio/data';
 import { createFolio } from '../runtime/folio.js';
 import { brandSvg } from '../core/brand.js';
+import { swatchOf, palette } from '../core/editions.js';
 import { loadSettings, saveSettings } from '../../extensions/chrome/src/settings.js';
 
 const folio = createFolio(data);
@@ -156,6 +157,13 @@ function renderGrid() {
     const no = document.createElement('span');
     no.className = 'no';
     no.textContent = String(i + 1).padStart(3, '0');
+    const ink = swatchOf(def, state.edition, mode());
+    const chip = document.createElement('span');
+    chip.className = 'ink';
+    const dot = document.createElement('i');
+    dot.style.background = ink.color;
+    chip.append(dot, ink.name);
+    no.append(chip);
     const h = document.createElement('h4');
     h.textContent = pretty(def.id);
     const p = document.createElement('p');
@@ -185,17 +193,87 @@ function renderEditions() {
   }
 }
 
+// Fig. 3: glyphs enlarged on their pixel grid, with the four keylines on top.
+const CONSTRUCTION = [
+  ['file', 'query.sql'],
+  ['file', 'index.ts'],
+  ['dir', 'src'],
+];
+
+function constructionSvg(iconSvg) {
+  const css = getComputedStyle(document.body);
+  const rule = css.getPropertyValue('--rule').trim();
+  const accent = css.getPropertyValue('--accent').trim();
+  const inner = iconSvg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  let grid = '';
+  for (let i = 0; i <= 16; i++) grid += `M${i} 0V16M0 ${i}H16`;
+  const keylines = 'M15 8A7 7 0 1 1 1 8 7 7 0 1 1 15 8zM2 2h12v12H2zM3 1h10v14H3zM1 3h14v10H1z';
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -0.5 17 17">` +
+    `<path d="${grid}" fill="none" stroke="${rule}" stroke-width="0.04"/>` +
+    inner +
+    `<path d="${keylines}" fill="none" stroke="${accent}" stroke-width="0.06"/>` +
+    `</svg>`
+  );
+}
+
+function renderConstruction() {
+  const host = $('construction');
+  host.textContent = '';
+  for (const [kind, name] of CONSTRUCTION) {
+    const svg = kind === 'file'
+      ? folio.fileSvgById(folio.fileIconId(name), state.edition, mode())
+      : folio.folderSvgById(folio.folderIconId(name), { edition: state.edition, mode: mode() });
+    const fig = document.createElement('figure');
+    const cap = document.createElement('figcaption');
+    cap.textContent = name;
+    fig.append(img(folio.uriFor(constructionSvg(svg)), 232, `${name} on the 16-pixel grid`), cap);
+    host.append(fig);
+  }
+}
+
+// Fig. 4: the palette as a swatch card.
+function renderInks() {
+  const host = $('inks');
+  host.textContent = '';
+  const ed = folio.editions.find((e) => e.id === state.edition);
+  $('inks-edition').textContent = ed.name;
+  const seen = new Map();
+  if (state.edition === 'ink') {
+    for (const ink of palette(mode())) seen.set(ink.name, { name: ink.name, color: ink.color, note: ink.name === 'Slate' ? 'neutral' : `H ${ink.hue}` });
+  } else {
+    for (const def of data.files) {
+      const sw = swatchOf(def, state.edition, mode());
+      if (!seen.has(sw.name)) seen.set(sw.name, { ...sw, note: '' });
+    }
+  }
+  for (const ink of seen.values()) {
+    const row = document.createElement('div');
+    row.className = 'swatch';
+    const chip = document.createElement('i');
+    chip.style.background = ink.color;
+    const name = document.createElement('b');
+    name.textContent = ink.name;
+    const meta = document.createElement('span');
+    meta.textContent = [ink.note, ink.color.toUpperCase()].filter(Boolean).join('  ');
+    row.append(chip, name, meta);
+    host.append(row);
+  }
+}
+
 function renderAll() {
   document.body.dataset.canvas = state.canvas;
   renderEditions();
   renderTree();
   renderSpotlight();
+  renderConstruction();
+  renderInks();
   renderGrid();
   for (const b of $('canvas').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.canvas === state.canvas));
 }
 
 (async () => {
-  $('mark').innerHTML = brandSvg();
+  $('mark').replaceChildren(img(folio.uriFor(brandSvg()), 22, ''));
   const fmt = (n) => n.toLocaleString('en-US');
   $('stat-files').textContent = fmt(data.files.length);
   $('stat-folders').textContent = fmt(data.folders.length);

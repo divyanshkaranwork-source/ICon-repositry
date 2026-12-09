@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <title>Folio</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
@@ -38,9 +40,10 @@
       </section>
 
       <footer class="foot">
-        <a href="dist/gallery.html" target="_blank">Index of all icons&ensp;→</a>
+        <a href="dist/gallery.html" target="_blank" rel="noopener">Index of all icons&ensp;→</a>
         <span id="version"></span>
       </footer>
+      <p class="fine">Runs only on github.com. Collects nothing, makes no network requests.</p>
     </main>
     <script src="dist/popup.js"></script>
   </body>

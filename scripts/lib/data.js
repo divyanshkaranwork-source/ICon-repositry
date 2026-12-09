@@ -7,8 +7,8 @@ import { FOLDER_ICONS, DEFAULT_FOLDER, ROOT_FOLDER, folderMonograms } from '../.
 import { buildManifest } from '../../src/core/manifest.js';
 import { buildGlyphTable } from './monogram.js';
 
-const pick = ({ id, glyph, mono, hue, hue2, chroma, badge }) =>
-  Object.fromEntries(Object.entries({ id, glyph, mono, hue, hue2, chroma, badge }).filter(([, v]) => v !== undefined));
+const pick = ({ id, glyph, mono, hue, hue2, chroma, badge, accent }) =>
+  Object.fromEntries(Object.entries({ id, glyph, mono, hue, hue2, chroma, badge, accent }).filter(([, v]) => v !== undefined));
 
 export function loadData() {
   const monos = [...new Set([...fileMonograms(), ...folderMonograms()])];

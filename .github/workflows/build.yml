@@ -4,16 +4,30 @@ on:
   push:
   pull_request:
 
+# The workflow only reads the repository; it never needs write access.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      # .npmrc sets ignore-scripts, so no dependency runs code at install time.
       - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm audit signatures
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm test
@@ -22,3 +36,4 @@ jobs:
         with:
           name: folio-release
           path: release/
+          if-no-files-found: error

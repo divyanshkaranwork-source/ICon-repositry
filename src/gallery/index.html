@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
     <title>Folio Icon Index</title>
     <meta name="description" content="Folio — file and folder icons for VS Code and GitHub. Solid pictograms on a 16-pixel grid, in three editions." />
     <link rel="stylesheet" href="gallery.css" />
@@ -52,6 +54,17 @@
         <figure class="plate">
           <div class="specimen" id="spotlight"></div>
           <figcaption><span>Fig. 2</span> <b id="edition-name"></b>, enlarged three times. <span id="edition-tag"></span>.</figcaption>
+        </figure>
+      </section>
+
+      <section class="plates plates-2">
+        <figure class="plate">
+          <div class="construction" id="construction"></div>
+          <figcaption><span>Fig. 3</span> Construction. Each glyph is drawn on the 16-pixel grid it is shown at, inside four keylines: circle, square, portrait, landscape.</figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="inks" id="inks"></div>
+          <figcaption><span>Fig. 4</span> The <b id="inks-edition"></b> palette on this background. Every icon is printed in one of these.</figcaption>
         </figure>
       </section>
 

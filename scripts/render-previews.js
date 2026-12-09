@@ -107,6 +107,7 @@ await page.setViewportSize({ width: 1280, height: 900 });
 await page.goto('file://' + path.join(ROOT, 'docs/index.html'));
 await page.waitForTimeout(500);
 await page.screenshot({ path: path.join(OUT, 'preview-index.png') });
+await page.locator('.plates-2').screenshot({ path: path.join(OUT, 'preview-construction.png') });
 await browser.close();
 
 // The popup needs the real extension.

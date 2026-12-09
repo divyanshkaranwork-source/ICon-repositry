@@ -7,12 +7,12 @@ import { fileColors, folderColors } from './editions.js';
 
 const num = (v) => +(+v).toFixed(3);
 
-const FOLDER_BACK = 'M1 3.5A1.5 1.5 0 0 1 2.5 2h3.9a1.3 1.3 0 0 1 .95.42L8.8 4H13.5A1.5 1.5 0 0 1 15 5.5V13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13z';
-const FOLDER_FRONT = 'M1 6.4A1.2 1.2 0 0 1 2.2 5.2h11.6A1.2 1.2 0 0 1 15 6.4V13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13z';
-const FOLDER_FRONT_OPEN = 'M3.1 6.6h11.6a.9.9 0 0 1 .87 1.12L14 13.4a1.5 1.5 0 0 1-1.45 1.1H2.2a1.1 1.1 0 0 1-1.08-1.3l1.12-5.9A.9.9 0 0 1 3.1 6.6z';
+const FOLDER_BACK = 'M1 3.5A1.5 1.5 0 0 1 2.5 2h3.9a1.3 1.3 0 0 1 .95.42L8.8 4H13.5A1.5 1.5 0 0 1 15 5.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z';
+const FOLDER_FRONT = 'M1 6.2A1.2 1.2 0 0 1 2.2 5h11.6A1.2 1.2 0 0 1 15 6.2v6.3a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5z';
+const FOLDER_FRONT_OPEN = 'M3.1 6h11.7a.9.9 0 0 1 .87 1.12L14.1 12.9a1.5 1.5 0 0 1-1.45 1.1H2.2a1.1 1.1 0 0 1-1.08-1.3l1.12-5.98A.9.9 0 0 1 3.1 6z';
 // Cut slightly larger than the front panel so it reads as a separate sheet.
-const FOLDER_FRONT_GAP = 'M.3 5.9A1.5 1.5 0 0 1 1.8 4.4h12.4a1.5 1.5 0 0 1 1.5 1.5V16H.3z';
-const FOLDER_OPEN_GAP = 'M2.5 5.8h12.9a1 1 0 0 1 .97 1.24L14.6 16H-.2l1.6-9.3A1.1 1.1 0 0 1 2.5 5.8z';
+const FOLDER_FRONT_GAP = 'M0 4h16v12H0z';
+const FOLDER_OPEN_GAP = 'M2.3 5H16v11H0z';
 
 /** Compose a transform for a glyph placed at (cx, cy) with a box `size` (16 = native). */
 const place = (cx, cy, size) => (size === 16 && cx === 8 && cy === 8 ? '' : `translate(${num(cx - size / 2)} ${num(cy - size / 2)}) scale(${num(size / 16)})`);
@@ -106,7 +106,7 @@ export function createRenderer(glyphTable) {
       ['f', open ? FOLDER_FRONT_OPEN : FOLDER_FRONT, {}],
     ];
     if (def.glyph || def.mono) {
-      const at = open ? place(8.4, 10.6, 7) : place(8, 9.9, 7.4);
+      const at = open ? place(8.4, 10, 6.6) : place(8, 9.5, 7);
       layers.push(...invert(withTf(layersOf(def), at), c.front));
     }
     return svg(compose(layers, colors, 'm'));

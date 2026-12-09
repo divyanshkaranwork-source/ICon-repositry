@@ -29,6 +29,8 @@ There are no gradients, glows or shadows.
 
 ## Details
 
+<p align="center"><img src="assets/preview-construction.png" alt="Construction grid with keylines, and the named ink palette" /></p>
+
 - **Pictograms, not logos.** Glyphs describe the idea (a database, a build, a test) rather than copy vendor marks.
   Language monograms are set in IBM Plex Sans Condensed and converted to outlines, so they never depend on
   installed fonts.
@@ -40,6 +42,10 @@ There are no gradients, glows or shadows.
   (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.mcp.json`).
 - **Light and dark.** Flat colors are tuned per background; VS Code switches sets automatically, and the browser
   extension follows GitHub's theme.
+- **Pixel-sharp.** Folders, the paper sheet and the rectangular glyphs sit on whole pixels, so they stay crisp on
+  1× screens as well as HiDPI ones.
+- **Named inks.** Vermilion, Clay, Ochre, Olive, Moss, Jade, Teal, Azure, Cobalt, Iris, Plum and Rose, plus Slate for
+  neutrals. The plain file icon carries Folio's signature: a vermilion folded corner.
 
 ## Install
 
@@ -70,12 +76,26 @@ It is also the extension's options page. Enable **GitHub Pages** for `/docs` to 
 
 <p align="center"><img src="assets/preview-index.png" alt="Folio icon index" /></p>
 
+## Security and privacy
+
+- **Chrome extension:** a single permission (`storage`), and it runs only on `https://github.com/*`, in the top
+  frame, in Chrome's isolated world. Its pages run under a closed Content Security Policy. It makes no network
+  requests, never parses HTML, validates its stored settings, and exposes nothing to websites.
+- **VS Code extension:** SVG and JSON only, with no code. It is marked safe for untrusted and virtual workspaces.
+- **Supply chain:** dependencies install without running scripts, are pinned to exact versions, and pass
+  `npm audit` with no findings. CI uses a read-only token and verifies registry signatures; Dependabot keeps
+  dependencies and Actions current.
+- **Privacy:** nothing is collected.
+
+These guarantees are enforced by [`tests/security.test.js`](tests/security.test.js). See [SECURITY.md](SECURITY.md)
+for the full model and how to report a vulnerability.
+
 ## Development
 
 ```bash
 npm install
 npm run build      # render every edition, write the VS Code themes, bundle the extension and index
-npm test           # theme checks + Chrome extension end-to-end tests (Playwright)
+npm test           # theme checks, security invariants, Chrome extension end-to-end tests
 npm run package    # release/folio-icons-<v>.vsix and release/folio-chrome-<v>.zip
 ```
 
@@ -93,7 +113,7 @@ src/themes/       Folio Dark and Folio Light color themes
 extensions/vscode VS Code extension (icons and themes are generated)
 extensions/chrome Manifest V3 extension (dist/ is generated and committed so Load unpacked works)
 scripts/          build, packaging and preview rendering
-tests/            theme validation and browser end-to-end tests
+tests/            theme validation, security invariants and browser end-to-end tests
 ```
 
 ### Adding an icon

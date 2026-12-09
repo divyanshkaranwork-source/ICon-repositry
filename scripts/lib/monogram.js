@@ -19,8 +19,9 @@ function loadFont() {
 }
 
 // Max box (w, h) on the 16 grid by character count. Cap height drives the size,
-// so one- and two-letter marks share the same optical weight.
-const BOX = { 1: [12, 10.6], 2: [15, 10], 3: [15.6, 8] };
+// so one- and two-letter marks share the same optical weight; 10 and 8 put the
+// top and baseline on whole pixels.
+const BOX = { 1: [12, 10], 2: [15, 10], 3: [15.6, 8] };
 
 function layout(text) {
   const f = loadFont();

@@ -10,6 +10,8 @@ import { DEFAULTS, loadSettings, onSettingsChanged } from './settings.js';
 
 const folio = createFolio(data);
 let settings = { ...DEFAULTS };
+// File systems cap names at 255 bytes; longer strings are not file names.
+const MAX_NAME = 255;
 let scheduled = false;
 
 // Octicons GitHub uses for tree entries.
@@ -106,7 +108,9 @@ function entryName(svg, row) {
   name = (name || '').trim();
   // Collapsed directory chains render as "a/b/c"; the icon belongs to the last segment.
   const parts = name.split('/').map((s) => s.trim()).filter(Boolean);
-  return parts.length ? parts[parts.length - 1] : '';
+  const last = parts.length ? parts[parts.length - 1] : '';
+  // Page text is untrusted: ignore anything longer than a real file name.
+  return last.length <= MAX_NAME ? last : '';
 }
 
 function entryKind(svg, row) {

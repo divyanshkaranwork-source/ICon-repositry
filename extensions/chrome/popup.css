@@ -91,5 +91,6 @@ h2 + .row { border-top: 0; }
 .foot a { color: var(--ink); text-decoration: none; font-weight: 500; }
 .foot a:hover { color: var(--accent); }
 #version { font: 400 11px/1 'Plex Mono', ui-monospace, monospace; color: var(--faint); }
+.fine { margin: 10px 0 0; font: 400 10.5px/1.4 'Plex Mono', ui-monospace, monospace; color: var(--faint); }
 
 body.off .editions, body.off section:last-of-type .row { opacity: 0.4; }

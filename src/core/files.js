@@ -12,7 +12,7 @@
 
 const NEUTRAL = 0.12;
 
-export const DEFAULT_FILE = { id: 'file', glyph: 'lines', hue: 255, chroma: 0.22 };
+export const DEFAULT_FILE = { id: 'file', glyph: 'lines', hue: 255, chroma: 0.22, accent: true };
 
 const jsVariants = (base) => ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'].map((e) => `${base}.${e}`);
 const nextRoute = (base) => ['js', 'jsx', 'ts', 'tsx'].map((e) => `${base}.${e}`);
@@ -435,7 +435,7 @@ export const FILE_ICONS = [
   { id: 'tsconfig', mono: 'TS', hue: 255, badge: 'gear', names: ['tsconfig.json', 'tsconfig.base.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.build.json', 'tsconfig.spec.json', 'tsconfig.lib.json', 'tsconfig.eslint.json', 'tsconfig.test.json', 'tsconfig.web.json', 'tsconfig.server.json', 'tsconfig.client.json', 'tsconfig.prod.json', 'tsconfig.dev.json', 'tsconfig.types.json', 'tsconfig.esm.json', 'tsconfig.cjs.json', 'tsconfig.paths.json', 'tsconfig.vitest.json', 'tsconfig.worker.json', 'tsconfig.json5'] },
   { id: 'jsconfig', mono: 'JS', hue: 95, badge: 'gear', names: ['jsconfig.json', 'jsconfig.base.json'] },
   { id: 'manifest', glyph: 'cube', hue: 200, chroma: 0.6, names: ['manifest.json', 'manifest.webmanifest', 'site.webmanifest', 'browserconfig.xml', 'manifest.yml', 'manifest.yaml', 'manifest.ts', 'manifest.js', 'manifest.toml'] },
-  { id: 'folio', glyph: 'folio', hue: 25, names: ['folio.json', '.foliorc'] },
+  { id: 'folio', glyph: 'folio', hue: 250, chroma: 0.12, accent: true, names: ['folio.json', '.foliorc'] },
 ];
 
 /** All monograms used by file icons (compiled at build time). */

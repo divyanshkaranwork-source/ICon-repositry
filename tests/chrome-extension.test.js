@@ -139,6 +139,27 @@ test('paints entries added after load (SPA navigation)', async () => {
   await waitForKey('#folder-row-new svg', '\\|f\\|0\\|schema\\.prisma$');
 });
 
+test('ignores page text longer than a real file name', async () => {
+  await page.evaluate(() => {
+    const row = document.querySelector('#folder-row-3').cloneNode(true);
+    row.id = 'folder-row-long';
+    const svg = row.querySelector('svg');
+    delete svg.dataset.folio;
+    svg.removeAttribute('style');
+    const a = row.querySelector('a');
+    a.title = a.textContent = `${'x'.repeat(300)}.ts`;
+    document.querySelector('#react-table tbody').append(row);
+    // A control row added in the same frame proves a scan has happened.
+    const ctl = document.querySelector('#folder-row-3').cloneNode(true);
+    ctl.id = 'folder-row-ctl';
+    delete ctl.querySelector('svg').dataset.folio;
+    ctl.querySelector('svg').removeAttribute('style');
+    document.querySelector('#react-table tbody').append(ctl);
+  });
+  await waitForKey('#folder-row-ctl svg', '\\|f\\|0\\|README\\.md$');
+  assert.equal(await page.$eval('#folder-row-long svg', (s) => s.dataset.folio ?? null), null);
+});
+
 test('popup switches the edition live on open GitHub tabs', async () => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId(EXT)}/popup.html`);
