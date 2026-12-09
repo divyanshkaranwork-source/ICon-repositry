@@ -1,7 +1,7 @@
 {
   "name": "folio-icons",
   "displayName": "Folio Icons",
-  "description": "File and folder icons drawn as solid pictograms on a 16px grid. Three editions (Ink, Graphite, Primary) with dark and light sets, plus Folio Dark and Folio Light color themes.",
+  "description": "File and folder icons drawn as solid pictograms on a 16px grid, in three editions (Ink, Graphite, Primary) with dark and light sets. Choose an edition with live preview, browse the icon index, and pair them with the Folio Dark and Folio Light color themes.",
   "version": "1.0.0",
   "publisher": "folio",
   "license": "MIT",
@@ -11,7 +11,7 @@
     "theme": "dark"
   },
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.82.0"
   },
   "categories": [
     "Themes"
@@ -22,6 +22,8 @@
     },
     "virtualWorkspaces": true
   },
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
   "keywords": [
     "icons",
     "icon theme",
@@ -42,6 +44,78 @@
   },
   "homepage": "https://github.com/divyanshkaranwork-source/ICon-repositry#readme",
   "contributes": {
+    "commands": [
+      {
+        "command": "folio.chooseEdition",
+        "title": "Choose Edition",
+        "category": "Folio"
+      },
+      {
+        "command": "folio.chooseColorTheme",
+        "title": "Choose Color Theme",
+        "category": "Folio"
+      },
+      {
+        "command": "folio.openIndex",
+        "title": "Open Icon Index",
+        "category": "Folio"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "folio.start",
+        "title": "Get started with Folio",
+        "description": "Choose an edition, pair it with a color theme, and browse the icons.",
+        "steps": [
+          {
+            "id": "edition",
+            "title": "Choose an edition",
+            "description": "Ink is printed in twelve muted inks, Graphite is monochrome, and Primary uses Bauhaus red, blue and yellow. Each edition previews as you move through the list.\n[Choose Edition](command:folio.chooseEdition)",
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/editions-dark.png",
+                "light": "media/walkthrough/editions-light.png",
+                "hc": "media/walkthrough/editions-dark.png",
+                "hcLight": "media/walkthrough/editions-light.png"
+              },
+              "altText": "The three Folio editions in a file explorer"
+            },
+            "completionEvents": [
+              "onCommand:folio.chooseEdition"
+            ]
+          },
+          {
+            "id": "color",
+            "title": "Pair a color theme",
+            "description": "Folio Dark and Folio Light are warm ink and paper with a single vermilion accent, tuned to sit behind the icons.\n[Choose Color Theme](command:folio.chooseColorTheme)",
+            "media": {
+              "image": {
+                "dark": "media/walkthrough/color-dark.png",
+                "light": "media/walkthrough/color-light.png",
+                "hc": "media/walkthrough/color-dark.png",
+                "hcLight": "media/walkthrough/color-light.png"
+              },
+              "altText": "VS Code in the Folio Dark color theme"
+            },
+            "completionEvents": [
+              "onCommand:folio.chooseColorTheme"
+            ]
+          },
+          {
+            "id": "index",
+            "title": "Browse the icon index",
+            "description": "Every icon with the names it matches, its construction on the 16-pixel grid and the ink it is printed in. Choosing an edition there applies it.\n[Open Icon Index](command:folio.openIndex)",
+            "media": {
+              "image": "media/walkthrough/index.png",
+              "altText": "Construction grid and ink palette from the icon index"
+            },
+            "completionEvents": [
+              "onCommand:folio.openIndex"
+            ]
+          }
+        ]
+      }
+    ],
     "iconThemes": [
       {
         "id": "folio-ink",

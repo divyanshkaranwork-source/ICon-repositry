@@ -58,7 +58,7 @@ const SOURCES = [
   ...walk('src/runtime', '.js'),
   ...walk('src/gallery', '.js'),
 ];
-const BUNDLES = [...walk('extensions/chrome/dist', '.js'), 'docs/gallery.js'];
+const BUNDLES = [...walk('extensions/chrome/dist', '.js'), 'docs/gallery.js', 'extensions/vscode/media/gallery.js'];
 
 test('no HTML parsing or dynamic code anywhere in shipped code', () => {
   const forbidden = /\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write|\beval\s*\(|new\s+Function\s*\(|set(?:Timeout|Interval)\(\s*['"`]|createContextualFragment|DOMParser/;
@@ -132,12 +132,32 @@ test('settings are validated field by field', () => {
 });
 
 // ─── VS Code ───────────────────────────────────────────────────────
-test('VS Code extension is declarative and safe in restricted mode', () => {
+test('VS Code extension is one dependency-free bundle, safe in restricted mode', () => {
   const pkg = JSON.parse(read('extensions/vscode/package.json'));
-  for (const key of ['main', 'browser', 'activationEvents', 'extensionDependencies', 'scripts', 'dependencies']) {
+  assert.equal(pkg.main, './dist/extension.js');
+  assert.equal(pkg.browser, './dist/extension.js');
+  for (const key of ['extensionDependencies', 'extensionPack', 'scripts', 'dependencies']) {
     assert.equal(pkg[key], undefined, `${key} must not be declared`);
   }
   assert.deepEqual(pkg.capabilities, { untrustedWorkspaces: { supported: true }, virtualWorkspaces: true });
+  // Activation only on its own commands (implicit), never on startup or files.
+  assert.ok(!pkg.activationEvents || pkg.activationEvents.every((e) => e.startsWith('onCommand:folio.')));
+  assert.match(read('extensions/vscode/.vscodeignore'), /^src\/\*\*$/m);
+});
+
+test('VS Code extension code stays offline and out of the shell', () => {
+  const forbidden =
+    /child_process|require\(["'](?:fs|fs\/promises|http|https|http2|net|tls|dgram|dns|os|path|worker_threads|vm)["']\)|\bfetch\s*\(|XMLHttpRequest|WebSocket|\beval\s*\(|new\s+Function\s*\(|createTerminal|executeCommand|openExternal|enableCommandUris:\s*true|retainContextWhenHidden|\.innerHTML\b/;
+  for (const file of ['extensions/vscode/src/extension.js', 'extensions/vscode/dist/extension.js']) {
+    const hit = read(file).match(forbidden);
+    assert.equal(hit, null, `${file} uses ${hit?.[0]}`);
+  }
+  const bundle = read('extensions/vscode/dist/extension.js');
+  assert.deepEqual([...new Set(bundle.match(/require\("[^"]+"\)/g))].sort(), ['require("crypto")', 'require("vscode")']);
+  const src = read('extensions/vscode/src/extension.js');
+  assert.match(src, /enableCommandUris: false/);
+  assert.match(src, /localResourceRoots: \[media\]/);
+  assert.match(src, /script-src 'nonce-\$\{n\}'/);
 });
 
 // ─── Supply chain ──────────────────────────────────────────────────

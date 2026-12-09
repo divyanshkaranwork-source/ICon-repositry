@@ -347,7 +347,8 @@
   // src/gallery/gallery.js
   var folio = createFolio(runtime_data_default);
   var $ = (id) => document.getElementById(id);
-  var state = { edition: "ink", canvas: "light", tab: "files", q: "" };
+  var state = { edition: "ink", canvas: "light", tab: "files", q: "", followHost: true };
+  var vscodeHost = typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : null;
   var fileAssoc = new Map(runtime_data_default.files.map((f) => [f.id, []]));
   for (const [n, id] of Object.entries(runtime_data_default.fileNames)) fileAssoc.get(id)?.push(n);
   for (const [e, id] of Object.entries(runtime_data_default.fileExtensions)) fileAssoc.get(id)?.push(`.${e}`);
@@ -569,7 +570,8 @@
       b.textContent = ed.name;
       b.addEventListener("click", () => {
         state.edition = ed.id;
-        saveSettings({ edition: ed.id });
+        if (vscodeHost) vscodeHost.postMessage({ type: "edition", edition: ed.id });
+        else saveSettings({ edition: ed.id });
         renderAll();
       });
       host.append(b);
@@ -648,12 +650,32 @@
     $("stat-names").textContent = `${fmt(Math.floor((Object.keys(runtime_data_default.fileNames).length + Object.keys(runtime_data_default.fileExtensions).length + folderVariants) / 100) * 100)}+`;
     $("count-files").textContent = runtime_data_default.files.length;
     $("count-folders").textContent = runtime_data_default.folders.length;
-    const s = await loadSettings();
-    state.edition = s.edition;
-    state.canvas = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    if (vscodeHost) {
+      const edition = document.body.dataset.edition;
+      state.edition = EDITION_IDS.includes(edition) ? edition : "ink";
+      const hostCanvas = () => document.body.classList.contains("vscode-light") || document.body.classList.contains("vscode-high-contrast-light") ? "light" : "dark";
+      state.canvas = hostCanvas();
+      new MutationObserver(() => {
+        if (state.followHost && hostCanvas() !== state.canvas) {
+          state.canvas = hostCanvas();
+          renderAll();
+        }
+      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      window.addEventListener("message", (event) => {
+        const msg = event.data;
+        if (msg && typeof msg === "object" && msg.type === "edition" && EDITION_IDS.includes(msg.edition) && msg.edition !== state.edition) {
+          state.edition = msg.edition;
+          renderAll();
+        }
+      });
+    } else {
+      state.edition = (await loadSettings()).edition;
+      state.canvas = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
     for (const b of $("canvas").querySelectorAll("button")) {
       b.addEventListener("click", () => {
         state.canvas = b.dataset.canvas;
+        state.followHost = false;
         renderAll();
       });
     }

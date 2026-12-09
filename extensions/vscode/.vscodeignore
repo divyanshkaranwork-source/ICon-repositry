@@ -1,8 +1,7 @@
-# Ship only what VS Code reads: themes, icons, images, docs.
+# Ship only what VS Code loads: the bundle, icons, themes, webview media and docs.
+src/**
 **/*.map
 **/.DS_Store
 **/*.vsix
-**/*.js
-**/*.ts
 .vscode-test/**
 node_modules/**

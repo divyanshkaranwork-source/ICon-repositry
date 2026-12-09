@@ -4,12 +4,16 @@
 import data from '@folio/data';
 import { createFolio } from '../runtime/folio.js';
 import { brandSvg } from '../core/brand.js';
-import { swatchOf, palette } from '../core/editions.js';
+import { swatchOf, palette, EDITION_IDS } from '../core/editions.js';
 import { loadSettings, saveSettings } from '../../extensions/chrome/src/settings.js';
 
 const folio = createFolio(data);
 const $ = (id) => document.getElementById(id);
-const state = { edition: 'ink', canvas: 'light', tab: 'files', q: '' };
+const state = { edition: 'ink', canvas: 'light', tab: 'files', q: '', followHost: true };
+
+// Inside VS Code the extension owns the edition (it is the icon theme), so the
+// page asks for changes by message instead of storing them itself.
+const vscodeHost = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : null;
 
 // ─── Association index (id → names) ──────────────────────────────
 const fileAssoc = new Map(data.files.map((f) => [f.id, []]));
@@ -186,7 +190,8 @@ function renderEditions() {
     b.textContent = ed.name;
     b.addEventListener('click', () => {
       state.edition = ed.id;
-      saveSettings({ edition: ed.id });
+      if (vscodeHost) vscodeHost.postMessage({ type: 'edition', edition: ed.id });
+      else saveSettings({ edition: ed.id });
       renderAll();
     });
     host.append(b);
@@ -282,13 +287,37 @@ function renderAll() {
   $('count-files').textContent = data.files.length;
   $('count-folders').textContent = data.folders.length;
 
-  const s = await loadSettings();
-  state.edition = s.edition;
-  state.canvas = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (vscodeHost) {
+    const edition = document.body.dataset.edition;
+    state.edition = EDITION_IDS.includes(edition) ? edition : 'ink';
+    // VS Code marks the body with the theme kind, possibly after this script runs,
+    // so follow it until the reader picks a background themselves.
+    const hostCanvas = () =>
+      document.body.classList.contains('vscode-light') || document.body.classList.contains('vscode-high-contrast-light') ? 'light' : 'dark';
+    state.canvas = hostCanvas();
+    new MutationObserver(() => {
+      if (state.followHost && hostCanvas() !== state.canvas) {
+        state.canvas = hostCanvas();
+        renderAll();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // Follow the icon theme when it changes elsewhere; accept nothing but a known edition.
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (msg && typeof msg === 'object' && msg.type === 'edition' && EDITION_IDS.includes(msg.edition) && msg.edition !== state.edition) {
+        state.edition = msg.edition;
+        renderAll();
+      }
+    });
+  } else {
+    state.edition = (await loadSettings()).edition;
+    state.canvas = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
 
   for (const b of $('canvas').querySelectorAll('button')) {
     b.addEventListener('click', () => {
       state.canvas = b.dataset.canvas;
+      state.followHost = false;
       renderAll();
     });
   }

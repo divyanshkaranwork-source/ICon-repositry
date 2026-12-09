@@ -51,10 +51,23 @@ There are no gradients, glows or shadows.
 
 ### VS Code
 
+<p align="center"><img src="assets/preview-vscode-dark.png" alt="VS Code with Folio Ink icons in the Folio Dark color theme" /></p>
+
 1. Download [`release/folio-icons-1.0.0.vsix`](release/folio-icons-1.0.0.vsix).
 2. **Extensions** → `…` → **Install from VSIX…** (or `code --install-extension folio-icons-1.0.0.vsix`).
-3. **Preferences: File Icon Theme** → **Folio Ink**, **Folio Graphite** or **Folio Primary**.
-4. Optional: **Preferences: Color Theme** → **Folio Dark** or **Folio Light**.
+3. Run **Folio: Choose Edition** from the Command Palette. Each edition previews as you move through the list, and
+   `Esc` puts back what you had.
+
+| Command | |
+| --- | --- |
+| **Folio: Choose Edition** | Ink, Graphite or Primary, with live preview |
+| **Folio: Choose Color Theme** | Folio Dark or Folio Light, with live preview |
+| **Folio: Open Icon Index** | The full index in a VS Code panel; choosing an edition there applies it |
+
+A **Get started with Folio** walkthrough appears under **Help → Welcome**. The extension also runs in the browser
+(vscode.dev, github.dev), and the standard **Preferences: File Icon Theme** picker works as usual.
+
+<p align="center"><img src="assets/preview-vscode-light.png" alt="VS Code with Folio Ink icons in the Folio Light color theme" /></p>
 
 ### Chrome, Edge, Brave, Arc
 
@@ -81,7 +94,9 @@ It is also the extension's options page. Enable **GitHub Pages** for `/docs` to 
 - **Chrome extension:** a single permission (`storage`), and it runs only on `https://github.com/*`, in the top
   frame, in Chrome's isolated world. Its pages run under a closed Content Security Policy. It makes no network
   requests, never parses HTML, validates its stored settings, and exposes nothing to websites.
-- **VS Code extension:** SVG and JSON only, with no code. It is marked safe for untrusted and virtual workspaces.
+- **VS Code extension:** one 10 KB dependency-free bundle that only writes the icon-theme and color-theme settings.
+  It runs no commands or shells and makes no requests. Its icon index webview is sealed by a nonce-locked CSP and
+  accepts nothing but an edition name. It works in Restricted Mode.
 - **Supply chain:** dependencies install without running scripts, are pinned to exact versions, and pass
   `npm audit` with no findings. CI uses a read-only token and verifies registry signatures; Dependabot keeps
   dependencies and Actions current.
@@ -110,7 +125,7 @@ src/core/
 src/runtime/      browser runtime: on-demand rendering and caching
 src/gallery/      the icon index page
 src/themes/       Folio Dark and Folio Light color themes
-extensions/vscode VS Code extension (icons and themes are generated)
+extensions/vscode VS Code extension: src/extension.js (commands, icon index); icons, themes, dist, media are generated
 extensions/chrome Manifest V3 extension (dist/ is generated and committed so Load unpacked works)
 scripts/          build, packaging and preview rendering
 tests/            theme validation, security invariants and browser end-to-end tests

@@ -30,8 +30,18 @@ Folio draws icons. It is built so that it has as little reach as possible.
 
 ### VS Code extension
 
-A declarative icon and color theme: SVG files and JSON, with no JavaScript. It is marked safe for untrusted and
-virtual workspaces.
+- **Small and dependency-free.** One 10 KB bundle, the same file on desktop and web hosts. It loads only `vscode`
+  (plus `crypto` for a random nonce on older desktop hosts).
+- **Two settings, nothing else.** Its commands write only `workbench.iconTheme` and `workbench.colorTheme`, and a
+  dismissed picker restores what was there. It runs no shell commands, opens no terminals and executes no other
+  commands.
+- **No network access.** It makes no requests and reads only its own bundled files.
+- **A sealed webview.** The icon index runs with `default-src 'none'`, a fresh random script nonce each time it
+  opens, resources limited to the extension's `media` folder, and command links and forms disabled. The page can
+  send exactly one message, an edition name, which is checked against the three known editions; anything else is
+  ignored.
+- **Lazy.** It activates only when one of its own commands runs.
+- It is marked safe for untrusted and virtual workspaces.
 
 ### Icons
 

@@ -41,6 +41,22 @@ const write = (file, content) => {
 };
 const rm = (dir) => fs.rmSync(dir, { recursive: true, force: true });
 
+const WEB_BUNDLE = {
+  bundle: true,
+  format: 'iife',
+  target: ['chrome110'],
+  legalComments: 'none',
+  charset: 'utf8',
+  logLevel: 'warning',
+  alias: { '@folio/data': path.join(GEN, 'runtime-data.json') },
+};
+const copyFonts = (dir) => {
+  rm(dir);
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, mod] of Object.entries(FONTS)) fs.copyFileSync(require.resolve(mod), path.join(dir, name));
+};
+const galleryHtml = () => fs.readFileSync(path.join(ROOT, 'src/gallery/index.html'), 'utf8');
+
 const t0 = Date.now();
 const data = loadData();
 const { table, files, folders, manifest } = data;
@@ -123,20 +139,44 @@ if (doVscode) {
   const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
   pkg.contributes = { ...pkg.contributes, ...contributes };
   write(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-  console.log(`VS Code: ${total} SVGs across ${EDITIONS.length} editions (dark + light) and ${contributes.themes.length} color themes`);
+  // Extension code: one CommonJS bundle serves both the desktop and the web host.
+  rm(path.join(VSCODE, 'dist'));
+  await esbuild.build({
+    entryPoints: [path.join(VSCODE, 'src/extension.js')],
+    outfile: path.join(VSCODE, 'dist/extension.js'),
+    bundle: true,
+    format: 'cjs',
+    platform: 'node',
+    target: ['es2020'],
+    external: ['vscode'],
+    legalComments: 'none',
+    logLevel: 'warning',
+  });
+
+  // The icon index webview and the walkthrough images.
+  const media = path.join(VSCODE, 'media');
+  rm(media);
+  await esbuild.build({ ...WEB_BUNDLE, entryPoints: { gallery: path.join(ROOT, 'src/gallery/gallery.js') }, outdir: media, minify: true });
+  fs.copyFileSync(path.join(ROOT, 'src/gallery/gallery.css'), path.join(media, 'gallery.css'));
+  write(path.join(media, 'index.html'), galleryHtml());
+  write(path.join(media, 'mark.svg'), brandSvg());
+  copyFonts(path.join(media, 'fonts'));
+  for (const [from, to] of [
+    ['preview-explorer-dark.png', 'editions-dark.png'],
+    ['preview-explorer-light.png', 'editions-light.png'],
+    ['preview-vscode-dark.png', 'color-dark.png'],
+    ['preview-vscode-light.png', 'color-light.png'],
+    ['preview-construction.png', 'index.png'],
+  ]) {
+    fs.mkdirSync(path.join(media, 'walkthrough'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'assets', from), path.join(media, 'walkthrough', to));
+  }
+  console.log(`VS Code: ${total} SVGs across ${EDITIONS.length} editions (dark + light), ${contributes.themes.length} color themes, commands and icon index`);
 }
 
 // ─── Chrome extension + gallery ──────────────────────────────────
 if (doWeb) {
-  const common = {
-    bundle: true,
-    format: 'iife',
-    target: ['chrome110'],
-    legalComments: 'none',
-    charset: 'utf8',
-    logLevel: 'warning',
-    alias: { '@folio/data': path.join(GEN, 'runtime-data.json') },
-  };
+  const common = WEB_BUNDLE;
   rm(path.join(CHROME, 'dist'));
   await esbuild.build({
     ...common,
@@ -155,16 +195,11 @@ if (doWeb) {
   });
   fs.copyFileSync(path.join(ROOT, 'src/gallery/gallery.css'), path.join(CHROME, 'dist/gallery.css'));
   fs.copyFileSync(path.join(ROOT, 'src/gallery/gallery.css'), path.join(DOCS, 'gallery.css'));
-  const galleryHtml = fs.readFileSync(path.join(ROOT, 'src/gallery/index.html'), 'utf8');
-  write(path.join(CHROME, 'dist/gallery.html'), galleryHtml);
-  write(path.join(DOCS, 'index.html'), galleryHtml.replace('</title>', '</title>\n    <link rel="icon" href="favicon.svg" />'));
+  write(path.join(CHROME, 'dist/gallery.html'), galleryHtml());
+  write(path.join(DOCS, 'index.html'), galleryHtml().replace('</title>', '</title>\n    <link rel="icon" href="favicon.svg" />'));
   write(path.join(DOCS, 'favicon.svg'), brandSvg());
   write(path.join(CHROME, 'icons/mark.svg'), brandSvg());
-  for (const dir of [path.join(CHROME, 'fonts'), path.join(CHROME, 'dist/fonts'), path.join(DOCS, 'fonts')]) {
-    rm(dir);
-    fs.mkdirSync(dir, { recursive: true });
-    for (const [name, mod] of Object.entries(FONTS)) fs.copyFileSync(require.resolve(mod), path.join(dir, name));
-  }
+  for (const dir of [path.join(CHROME, 'fonts'), path.join(CHROME, 'dist/fonts'), path.join(DOCS, 'fonts')]) copyFonts(dir);
   console.log('Chrome extension + gallery bundled');
 }
 

@@ -155,3 +155,7 @@ em { font-style: normal; color: var(--ink); }
   #q { margin-left: 0; }
   .colophon { flex-direction: column; }
 }
+
+/* Inside VS Code: no install instructions, no extra chrome. */
+body[data-host='vscode'] .install,
+body[data-host='vscode'] .masthead nav a[href='#install'] { display: none; }
